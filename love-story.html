@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Love Story</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --deep: #6b3d3d;
+      --rose: #c97d6e;
+      --blush: #e8c4b8;
+      --gold: #d4af37;
+      --cream: #faf7f2;
+    }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: linear-gradient(135deg, #faf7f2 0%, #f5ede4 100%);
+      color: #333;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(201,125,110,0.2);
+      flex-wrap: wrap;
+    }
+    .toolbar-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--rose);
+    }
+    .toolbar button {
+      background: #fff;
+      border: 1px solid var(--blush);
+      color: var(--deep);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toolbar button:hover { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .save-status {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      min-height: 22px;
+      transition: all 0.3s;
+    }
+    .save-status.saving { background: #ffd700; color: #333; }
+    .save-status.saved  { background: #90EE90; color: #333; }
+    .save-status.error  { background: #ff6b6b; color: #fff; }
+
+    /* ── EDITABLE FIELDS ── */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 6px;
+      transition: box-shadow 0.2s, background 0.2s;
+      cursor: text;
+    }
+    [contenteditable="true"]:hover { box-shadow: 0 0 0 2px rgba(201,125,110,0.4); }
+    [contenteditable="true"]:focus { box-shadow: 0 0 0 2px var(--rose); background: rgba(232,196,184,0.15); }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      padding: 60px 20px 50px;
+      background: linear-gradient(135deg, #6b3d3d 0%, #4a2020 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .couple-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.2;
+      position: relative;
+    }
+    .couple-name span { display: inline-block; min-width: 80px; padding: 2px 6px; border-radius: 4px; }
+    .header-subtitle {
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 3px;
+      color: var(--blush);
+      margin-bottom: 10px;
+      min-width: 100px;
+      display: inline-block;
+    }
+    .edit-hint {
+      font-size: 0.65rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(232,196,184,0.5);
+      margin-top: 12px;
+    }
+
+    /* ── MESSAGE ── */
+    .message-section {
+      padding: 60px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+    }
+    .quote-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 6rem;
+      color: var(--rose);
+      opacity: 0.15;
+      position: absolute;
+      top: 20px; left: 0;
+      line-height: 1;
+    }
+    .message-text {
+      font-size: 1.1rem;
+      line-height: 1.9;
+      color: #666;
+      font-weight: 300;
+      font-style: italic;
+      min-height: 60px;
+      padding: 10px;
+      display: block;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 30px 20px;
+    }
+    .divider-line { flex: 1; max-width: 200px; height: 1px; background: rgba(201,125,110,0.25); }
+    .divider-icon { color: var(--rose); font-size: 1.1rem; }
+
+    /* ── SCROLLING STRIP ── */
+    .strip-section { background: rgba(232,196,184,0.08); padding: 40px 0; overflow: hidden; }
+    .strip-title {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--deep);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      padding: 0 20px;
+    }
+    .gallery-outer { overflow: hidden; position: relative; }
+    .gallery-track {
+      display: flex;
+      gap: 20px;
+      width: max-content;
+      animation: stripScroll 40s linear infinite;
+      padding: 0 10px;
+    }
+    .gallery-track:hover { animation-play-state: paused; }
+    @keyframes stripScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(var(--scroll-dist, -50%)); }
+    }
+    .gallery-item {
+      flex-shrink: 0;
+      width: 260px;
+      height: 340px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(107,61,61,0.18);
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .gallery-item:hover { transform: scale(1.04); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(74,32,32,0.85));
+      padding: 20px 16px 14px;
+    }
+    .gallery-label {
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .strip-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 60px 20px;
+      color: var(--rose);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    /* ── GRID ── */
+    .grid-section { padding: 60px 20px; max-width: 1000px; margin: 0 auto; }
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--deep);
+      display: block;
+      padding: 4px 10px;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .photo-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(107,61,61,0.12);
+      transition: transform 0.3s;
+    }
+    .photo-cell:hover { transform: scale(1.02); }
+    .photo-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; display: block; }
+    .photo-cell:hover img { transform: scale(1.08); }
+    .photo-cell .remove-btn {
+      position: absolute; top: 7px; right: 7px;
+      background: rgba(107,61,61,0.85);
+      color: #fff; border: none; border-radius: 50%;
+      width: 26px; height: 26px; font-size: 16px;
+      cursor: pointer; display: none;
+      align-items: center; justify-content: center;
+      line-height: 1; transition: background 0.2s;
+    }
+    .photo-cell:hover .remove-btn { display: flex; }
+    .photo-cell .remove-btn:hover { background: #c0392b; }
+    .add-cell {
+      border: 2px dashed var(--blush) !important;
+      background: rgba(232,196,184,0.08);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; color: var(--rose); gap: 8px;
+      transition: background 0.2s, border-color 0.2s !important;
+      cursor: pointer;
+    }
+    .add-cell:hover { background: rgba(232,196,184,0.2) !important; border-color: var(--rose) !important; }
+
+    /* ── COUNTDOWN ── */
+    .countdown-section {
+      text-align: center;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #6b3d3d 0%, #4a2020 100%);
+      color: #fff;
+    }
+    .countdown-label {
+      font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--blush); margin-bottom: 12px; display: block;
+    }
+    .countdown-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      margin-bottom: 36px; color: #fff;
+      display: inline-block; padding: 4px 10px;
+    }
+    .countdown-digits { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; }
+    .digit-block { text-align: center; }
+    .digit-number {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 700; color: var(--gold);
+      display: block; min-width: 80px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 10px 18px;
+    }
+    .digit-label {
+      font-size: 0.6rem; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--blush); margin-top: 8px; display: block;
+    }
+    .countdown-date-input {
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .countdown-date-input label {
+      font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--blush);
+    }
+    .countdown-date-input input[type="date"] {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(232,196,184,0.4);
+      color: #fff; border-radius: 8px; padding: 8px 14px;
+      font-family: 'Lato', sans-serif; font-size: 0.85rem; cursor: pointer; outline: none;
+    }
+    .countdown-date-input input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 40px 20px 60px;
+      color: var(--rose); font-size: 0.78rem; letter-spacing: 2px;
+    }
+    footer span { padding: 2px 6px; border-radius: 4px; }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(20,8,8,0.93); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw; max-height: 90vh; border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .lightbox-close {
+      position: absolute; top: 22px; right: 28px;
+      color: rgba(255,255,255,0.8); font-size: 2.2rem;
+      cursor: pointer; background: none; border: none;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: #fff; }
+
+    input[type="file"] { display: none; }
+    @media (max-width: 600px) {
+      .photo-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-item { width: 180px; height: 230px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <span class="toolbar-label">✏️ Click text to edit</span>
+  <button onclick="document.getElementById('stripUpload').click()">📷 Add to Strip</button>
+  <button onclick="document.getElementById('gridUpload').click()">🖼 Add Photo</button>
+  <button onclick="shareLink()">🔗 Share</button>
+  <button onclick="saveAll()" id="saveBtn">💾 Save</button>
+  <div class="save-status" id="saveStatus"></div>
+</div>
+
+<input type="file" id="gridUpload"  accept="image/*" multiple onchange="handleGridUpload(event)">
+<input type="file" id="stripUpload" accept="image/*" multiple onchange="handleStripUpload(event)">
+
+<!-- HEADER -->
+<header class="header">
+  <h1 class="couple-name">
+    <span contenteditable="true" id="name1">Name 1</span>
+    <span style="opacity:0.6; padding:0 10px; cursor:default;">&amp;</span>
+    <span contenteditable="true" id="name2">Name 2</span>
+  </h1>
+  <div>
+    <p class="header-subtitle" contenteditable="true" id="subtitle">Our Love Story</p>
+  </div>
+  <p class="edit-hint">✏ Click any text to edit it, then press 💾 Save</p>
+</header>
+
+<!-- MESSAGE -->
+<section class="message-section">
+  <span class="quote-mark">"</span>
+  <p class="message-text" contenteditable="true" id="messageText">
+    Write your message here... tell your story, your love, your memories. Every word is a petal in the garden of your life together.
+  </p>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <span class="divider-icon">♥</span>
+  <div class="divider-line"></div>
+</div>
+
+<!-- SCROLLING STRIP -->
+<div class="strip-section">
+  <p class="strip-title" contenteditable="true" id="stripTitle">Our Moments</p>
+  <div class="gallery-outer" id="galleryOuter">
+    <div class="gallery-track" id="galleryTrack">
+      <!-- photos injected here -->
+    </div>
+    <div class="strip-empty" id="stripEmpty">📷 Click "Add to Strip" above to add your photos</div>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <span class="divider-icon">♥</span>
+  <div class="divider-line"></div>
+</div>
+
+<!-- PHOTO GRID -->
+<section class="grid-section">
+  <span class="section-label" contenteditable="true" id="gridTitle">Our Memories</span>
+  <div class="photo-grid" id="photoGrid">
+    <div class="photo-cell add-cell" onclick="document.getElementById('gridUpload').click()">
+      <span style="font-size:2.2rem;line-height:1">+</span>
+      <span style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Add Photo</span>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="countdown-section">
+  <span class="countdown-label">Counting Every Moment</span>
+  <br>
+  <span class="countdown-title" contenteditable="true" id="countdownTitle">Until Our Anniversary 💛</span>
+  <div class="countdown-digits">
+    <div class="digit-block">
+      <span class="digit-number" id="cd-days">000</span>
+      <span class="digit-label">Days</span>
+    </div>
+    <div class="digit-block">
+      <span class="digit-number" id="cd-hrs">00</span>
+      <span class="digit-label">Hours</span>
+    </div>
+    <div class="digit-block">
+      <span class="digit-number" id="cd-min">00</span>
+      <span class="digit-label">Minutes</span>
+    </div>
+    <div class="digit-block">
+      <span class="digit-number" id="cd-sec">00</span>
+      <span class="digit-label">Seconds</span>
+    </div>
+  </div>
+  <div class="countdown-date-input">
+    <label for="targetDate">Target Date:</label>
+    <input type="date" id="targetDate" onchange="onDateChange()">
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="divider" style="margin-bottom:24px">
+    <div class="divider-line" style="background:rgba(232,196,184,0.2)"></div>
+    <span class="divider-icon">♥</span>
+    <div class="divider-line" style="background:rgba(232,196,184,0.2)"></div>
+  </div>
+  Made with love &nbsp;♥&nbsp; <span contenteditable="true" id="footerNames">Your Names Here</span>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA STORE — localStorage with JSON
+═══════════════════════════════════════ */
+const KEY = 'loveStoryV6';
+
+function load() {
+  try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : {}; } catch(e) { return {}; }
+}
+function persist(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch(e) { return false; }
+}
+
+/* ═══════════════════════════════════════
+   STRIP — data stored as base64 data URLs
+═══════════════════════════════════════ */
+let stripPhotos = []; // [{src: 'data:...', label: '...'}]
+
+function handleStripUpload(e) {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  let done = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      stripPhotos.push({ src: ev.target.result, label: 'Our Memory' });
+      done++;
+      if (done === files.length) renderStrip();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function renderStrip() {
+  const track = document.getElementById('galleryTrack');
+  const empty = document.getElementById('stripEmpty');
+
+  track.innerHTML = '';
+
+  if (stripPhotos.length === 0) {
+    empty.style.display = 'flex';
+    track.style.animation = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  // We need enough items to fill + overflow for seamless loop
+  // Duplicate photos until we have at least enough to fill 2x the viewport
+  const minItems = Math.max(stripPhotos.length * 2, 12);
+  const loopPhotos = [];
+  while (loopPhotos.length < minItems) {
+    loopPhotos.push(...stripPhotos);
+  }
+
+  loopPhotos.forEach((photo, i) => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.innerHTML = `
+      <img src="${photo.src}" alt="Memory ${i + 1}">
+      <div class="gallery-overlay">
+        <span class="gallery-label" contenteditable="true" onclick="event.stopPropagation()">${photo.label}</span>
+      </div>
+    `;
+    // Only real (non-duplicate) items open lightbox
+    if (i < stripPhotos.length) {
+      const idx = i;
+      item.addEventListener('click', () => openLightboxSrc(stripPhotos[idx].src));
+    }
+    track.appendChild(item);
+  });
+
+  // Calculate scroll distance: width of one set of original photos + gaps
+  // Each item is 260px + 20px gap = 280px
+  const itemW = 280;
+  const setWidth = stripPhotos.length * itemW;
+  track.style.setProperty('--scroll-dist', `-${setWidth}px`);
+  track.style.animation = 'none';
+  // Re-trigger animation
+  requestAnimationFrame(() => {
+    track.style.animation = `stripScroll ${Math.max(20, stripPhotos.length * 8)}s linear infinite`;
+  });
+}
+
+/* ═══════════════════════════════════════
+   GRID
+═══════════════════════════════════════ */
+let gridPhotos = []; // array of base64 src strings
+
+function handleGridUpload(e) {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      gridPhotos.push(ev.target.result);
+      addGridCell(ev.target.result, gridPhotos.length - 1);
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function addGridCell(src, idx) {
+  const grid = document.getElementById('photoGrid');
+  const addBtn = grid.querySelector('.add-cell');
+  const cell = document.createElement('div');
+  cell.className = 'photo-cell';
+  cell.dataset.idx = idx;
+  cell.innerHTML = `<img src="${src}" alt=""><button class="remove-btn" onclick="removeGridCell(event, this)">×</button>`;
+  cell.querySelector('img').addEventListener('click', () => openLightboxSrc(src));
+  grid.insertBefore(cell, addBtn);
+}
+
+function removeGridCell(e, btn) {
+  e.stopPropagation();
+  const cell = btn.parentElement;
+  const idx = parseInt(cell.dataset.idx);
+  cell.remove();
+  // Rebuild gridPhotos from DOM to keep indices clean
+  gridPhotos = [];
+  document.querySelectorAll('#photoGrid .photo-cell:not(.add-cell)').forEach(c => {
+    gridPhotos.push(c.querySelector('img').src);
+  });
+}
+
+/* ═══════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════ */
+function openLightboxSrc(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(e) {
+  if (e && e.target === document.getElementById('lightboxImg')) return;
+  document.getElementById('lightbox').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ═══════════════════════════════════════
+   COUNTDOWN
+═══════════════════════════════════════ */
+let targetDate = '2026-12-31';
+
+function tick() {
+  const now = new Date();
+  const target = new Date(targetDate + 'T00:00:00');
+  let diff = target - now;
+  if (diff < 0) diff = 0;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-days').textContent = String(d).padStart(3, '0');
+  document.getElementById('cd-hrs').textContent  = String(h).padStart(2, '0');
+  document.getElementById('cd-min').textContent  = String(m).padStart(2, '0');
+  document.getElementById('cd-sec').textContent  = String(s).padStart(2, '0');
+}
+function onDateChange() {
+  targetDate = document.getElementById('targetDate').value;
+  tick();
+}
+tick();
+setInterval(tick, 1000);
+
+/* ═══════════════════════════════════════
+   SAVE
+═══════════════════════════════════════ */
+function showStatus(msg, type) {
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.className = `save-status ${type}`;
+  if (type === 'saved') setTimeout(() => { el.textContent = ''; el.className = 'save-status'; }, 3000);
+}
+
+function saveAll() {
+  document.getElementById('saveBtn').disabled = true;
+  showStatus('Saving...', 'saving');
+
+  // Sync strip labels from DOM before saving
+  const labelEls = document.querySelectorAll('#galleryTrack .gallery-label');
+  labelEls.forEach((el, i) => {
+    if (i < stripPhotos.length) {
+      stripPhotos[i].label = el.textContent.trim();
+    }
+  });
+
+  const data = {
+    name1:          document.getElementById('name1').textContent.trim(),
+    name2:          document.getElementById('name2').textContent.trim(),
+    subtitle:       document.getElementById('subtitle').textContent.trim(),
+    messageText:    document.getElementById('messageText').textContent.trim(),
+    stripTitle:     document.getElementById('stripTitle').textContent.trim(),
+    gridTitle:      document.getElementById('gridTitle').textContent.trim(),
+    countdownTitle: document.getElementById('countdownTitle').textContent.trim(),
+    footerNames:    document.getElementById('footerNames').textContent.trim(),
+    targetDate:     targetDate,
+    stripPhotos:    stripPhotos,
+    gridPhotos:     gridPhotos
+  };
+
+  const ok = persist(data);
+  document.getElementById('saveBtn').disabled = false;
+
+  if (ok) {
+    showStatus('✓ Saved!', 'saved');
+  } else {
+    showStatus('✗ Error — storage may be full', 'error');
+  }
+}
+
+/* ═══════════════════════════════════════
+   RESTORE ON LOAD
+═══════════════════════════════════════ */
+function restore() {
+  const data = load();
+  if (!data || Object.keys(data).length === 0) return;
+
+  const setText = (id, val) => { if (val && document.getElementById(id)) document.getElementById(id).textContent = val; };
+  setText('name1', data.name1);
+  setText('name2', data.name2);
+  setText('subtitle', data.subtitle);
+  setText('messageText', data.messageText);
+  setText('stripTitle', data.stripTitle);
+  setText('gridTitle', data.gridTitle);
+  setText('countdownTitle', data.countdownTitle);
+  setText('footerNames', data.footerNames);
+
+  if (data.targetDate) {
+    targetDate = data.targetDate;
+    document.getElementById('targetDate').value = targetDate;
+    tick();
+  }
+
+  if (data.stripPhotos && data.stripPhotos.length) {
+    stripPhotos = data.stripPhotos;
+    renderStrip();
+  }
+
+  if (data.gridPhotos && data.gridPhotos.length) {
+    gridPhotos = data.gridPhotos;
+    data.gridPhotos.forEach((src, i) => addGridCell(src, i));
+  }
+}
+
+/* ═══════════════════════════════════════
+   SHARE
+═══════════════════════════════════════ */
+function shareLink() {
+  if (navigator.share) {
+    navigator.share({ title: 'Our Love Story', url: location.href });
+  } else {
+    navigator.clipboard.writeText(location.href).then(() => {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = '✓ Link Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', restore);
+</script>
+</body>
+</html>
